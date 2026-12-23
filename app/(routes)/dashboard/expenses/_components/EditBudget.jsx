@@ -15,9 +15,7 @@ import {
 import EmojiPicker from 'emoji-picker-react'
 import { useUser } from '@clerk/nextjs'
 import { Input } from '@/components/ui/input'
-import { db } from '@/utils/dbconfig'
-import { Budgets } from '@/utils/Schema'
-import { eq } from 'drizzle-orm'
+import { updateBudget } from '@/app/actions'
 import { toast } from 'sonner'
 function EditBudget({budgetInfo,refreshData}) {
     const [emojiIcon,setEmojiIcon]=useState(budgetInfo?.icon);
@@ -38,12 +36,7 @@ function EditBudget({budgetInfo,refreshData}) {
         }
     },[budgetInfo])
     const onUpdateBudget=async()=>{
-        const result=await db.update(Budgets).set({
-            name:name,
-            amount:amount,
-            icon:emojiIcon,
-        }).where(eq(Budgets.id,budgetInfo.id))
-        .returning();
+        const result=await updateBudget({id:budgetInfo.id,name:name,amount:amount,icon:emojiIcon});
 
         if(result)
         {

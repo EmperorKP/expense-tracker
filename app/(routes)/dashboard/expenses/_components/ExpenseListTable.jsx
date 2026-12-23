@@ -1,6 +1,4 @@
-import { db } from '@/utils/dbconfig'
-import { Expenses } from '@/utils/Schema'
-import { eq } from 'drizzle-orm'
+import { deleteExpense as deleteExpenseAction } from '@/app/actions'
 import { Trash } from 'lucide-react'
 import React from 'react'
 import { toast } from 'sonner'
@@ -8,9 +6,7 @@ import { toast } from 'sonner'
 function ExpenseListTable({expensesList,refreshData}) {
 
   const deleteExpense=async(expense)=>{
-    const result=await db.delete(Expenses)
-    .where(eq(Expenses.id,expense.id))
-    .returning();
+    const result=await deleteExpenseAction(expense.id);
 
     if(result)
     {

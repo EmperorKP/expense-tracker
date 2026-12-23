@@ -3,11 +3,9 @@ import React, { useEffect } from 'react'
 import SideNav from './_component/SideNav'
 import DashboardHeader from './_component/DashboardHeader'
 
-import { Budgets } from '../../../utils/Schema'
 import { useUser } from '@clerk/nextjs'
-import { eq } from 'drizzle-orm'
 import { useRouter } from 'next/navigation'
-import { db } from '../../../utils/dbconfig'
+import { hasBudgets } from '@/app/actions'
 
 function DashboardLayout({children}) {
 
@@ -18,11 +16,8 @@ function DashboardLayout({children}) {
   },[user])
   
   const checkUserBudgets=async()=>{
-    const result=await db.select()
-    .from(Budgets)
-    .where(eq(Budgets.createdBy,user?.primaryEmailAddress?.emailAddress))
-    console.log(result);
-    if(result?.length==0)
+    const userHasBudgets=await hasBudgets();
+    if(!userHasBudgets)
     {
       router.replace('/dashboard/budgets')
     }

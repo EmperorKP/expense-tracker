@@ -1,8 +1,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Budgets, Expenses } from '@/utils/Schema';
-import { db } from '@/utils/dbconfig';
+import { addExpense } from '@/app/actions';
 import { Loader } from 'lucide-react';
 import moment from 'moment';
 import React, { useState } from 'react'
@@ -18,12 +17,12 @@ function AddExpense({ budgetId, user, refreshData }) {
      */
     const addNewExpense = async () => {
         setLoading(true)
-        const result = await db.insert(Expenses).values({
+        const result = await addExpense({
             name: name,
             amount: amount,
             budgetId: budgetId,
             createdAt: moment().format('DD/MM/yyy')
-        }).returning({ insertedId: Budgets.id });
+        });
 
         setAmount('');
         setName('');

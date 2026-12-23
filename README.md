@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# KP Expense Tracker
 
-## Getting Started
+Personal expense tracker built with Next.js 14, Clerk authentication,
+Drizzle ORM, and a Neon Postgres database. Create budgets, log expenses
+against them, and see spend totals on a dashboard with charts.
 
-First, run the development server:
+Live demo: https://kp-expense-tracker.vercel.app
+
+## How it works
+
+- **Auth:** Clerk (`@clerk/nextjs`). The dashboard routes are protected by
+  Clerk middleware; `/` is public.
+- **Data:** All database access runs on the server through Next.js server
+  actions (`app/actions.js`), which resolve the signed-in user with Clerk
+  and scope every query to that user's budgets. The database connection
+  string is server-only (`DATABASE_URL`, no `NEXT_PUBLIC_` prefix) and is
+  never shipped to the browser.
+- **Schema:** `budgets` and `expenses` tables defined in `utils/Schema.jsx`
+  (Drizzle), stored in Neon Postgres.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` (never commit it — `.env*` is gitignored) with:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
+DATABASE_URL=   # Neon Postgres connection string, server-only
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Then:
 
-## Learn More
+```bash
+npm run db:push   # create tables in Neon
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Deployed on Vercel. Set the same environment variables in the Vercel
+project settings (Production), then redeploy. `DATABASE_URL` and
+`CLERK_SECRET_KEY` must only ever live in Vercel env vars / `.env.local`,
+never in the repo.

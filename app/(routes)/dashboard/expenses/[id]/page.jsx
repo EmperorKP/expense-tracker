@@ -1,6 +1,5 @@
 "use client"
 import { useUser } from '@clerk/nextjs';
-import { desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import React, { useEffect, useState } from 'react'
 import BudgetItem from '../../budgets/_components/BudgetItem';
 import ExpenseListTable from '../_components/ExpenseListTable';
@@ -21,8 +20,7 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import AddExpense from '../_components/AddExpense';
 import EditBudget from '../_components/EditBudget';
-import { db } from '@/utils/dbconfig';
-import { Budgets, Expenses } from '@/utils/Schema';
+import { deleteBudget as deleteBudgetAction, getBudgetInfo as fetchBudgetInfo, getExpensesForBudget } from '@/app/actions';
 
 function ExpensesScreen({params}) {
     const {user}=useUser();
@@ -39,17 +37,8 @@ function ExpensesScreen({params}) {
      * Get Budget Information
      */
     const getBudgetInfo=async()=>{
-        const result = await db.select({
-            ...getTableColumns(Budgets),
-            totalSpend:sql `sum(${Expenses.amount})`.mapWith(Number),
-            totalItem: sql `count(${Expenses.id})`.mapWith(Number)
-          }).from(Budgets)
-          .leftJoin(Expenses,eq(Budgets.id,Expenses.budgetId))
-          .where(eq(Budgets.createdBy,user?.primaryEmailAddress?.emailAddress))
-          .where(eq(Budgets.id,params.id))
-          .groupBy(Budgets.id)
-
-          setbudgetInfo(result[0]);
+        const result = await fetchBudgetInfo(params.id);
+          setbudgetInfo(result);
           getExpensesList();
     }
 
@@ -57,9 +46,7 @@ function ExpensesScreen({params}) {
      * Get Latest Expenses
      */
     const getExpensesList=async()=>{
-      const result=await db.select().from(Expenses)
-      .where(eq(Expenses.budgetId,params.id))
-      .orderBy(desc(Expenses.id));
+      const result=await getExpensesForBudget(params.id);
       setExpensesList(result);
       console.log(result)
     }
@@ -69,16 +56,7 @@ function ExpensesScreen({params}) {
      */
     const deleteBudget=async()=>{
 
-      const deleteExpenseResult=await db.delete(Expenses)
-      .where(eq(Expenses.budgetId,params.id))
-      .returning()
-
-      if(deleteExpenseResult)
-      {
-        const result=await db.delete(Budgets)
-        .where(eq(Budgets.id,params.id))
-        .returning();
-      }
+      await deleteBudgetAction(params.id);
       toast('Budget Deleted !');
       route.replace('/dashboard/budgets');
   

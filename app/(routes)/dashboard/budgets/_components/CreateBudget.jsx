@@ -13,8 +13,7 @@ import {
 import EmojiPicker from 'emoji-picker-react'
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { db } from '../../../../../utils/dbconfig';
-import { Budgets } from '../../../../../utils/Schema';
+import { createBudget } from '@/app/actions';
 import { useUser } from '@clerk/nextjs';
 import { toast } from 'sonner';
 
@@ -33,13 +32,7 @@ function CreateBudget({refreshData}) {
      * Used to Create New Budget
      */
     const onCreateBudget=async()=>{
-        const result=await db.insert(Budgets)
-        .values({
-            name:name,
-            amount:amount,
-            createdBy:user?.primaryEmailAddress?.emailAddress,
-            icon:emojiIcon
-        }).returning({insertedId:Budgets.id})
+        const result=await createBudget({name:name,amount:amount,icon:emojiIcon})
 
         if(result)
         {
